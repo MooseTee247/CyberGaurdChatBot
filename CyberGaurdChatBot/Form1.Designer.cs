@@ -33,13 +33,19 @@
             sendButton = new Button();
             botPictureBox = new PictureBox();
             label1 = new Label();
+            listBox1 = new ListBox();
+            txtTaskTitle = new TextBox();
+            dateTimePicker1 = new DateTimePicker();
+            btnSaveTask = new Button();
+            btnComplete = new Button();
+            btnDelete = new Button();
             ((System.ComponentModel.ISupportInitialize)botPictureBox).BeginInit();
             SuspendLayout();
             // 
             // chatHistory
             // 
             chatHistory.BackColor = SystemColors.ActiveBorder;
-            chatHistory.Location = new Point(204, 251);
+            chatHistory.Location = new Point(204, 298);
             chatHistory.Name = "chatHistory";
             chatHistory.ReadOnly = true;
             chatHistory.Size = new Size(394, 96);
@@ -49,7 +55,7 @@
             // userInput
             // 
             userInput.BackColor = SystemColors.GradientInactiveCaption;
-            userInput.Location = new Point(204, 353);
+            userInput.Location = new Point(204, 415);
             userInput.Multiline = true;
             userInput.Name = "userInput";
             userInput.Size = new Size(313, 23);
@@ -58,7 +64,7 @@
             // sendButton
             // 
             sendButton.BackColor = SystemColors.AppWorkspace;
-            sendButton.Location = new Point(523, 353);
+            sendButton.Location = new Point(523, 414);
             sendButton.Name = "sendButton";
             sendButton.Size = new Size(75, 23);
             sendButton.TabIndex = 2;
@@ -69,7 +75,7 @@
             // botPictureBox
             // 
             botPictureBox.Image = Properties.Resources.new_logo_png;
-            botPictureBox.Location = new Point(204, 54);
+            botPictureBox.Location = new Point(204, 98);
             botPictureBox.Name = "botPictureBox";
             botPictureBox.Size = new Size(394, 191);
             botPictureBox.SizeMode = PictureBoxSizeMode.CenterImage;
@@ -88,12 +94,79 @@
             label1.TabIndex = 4;
             label1.Text = "THE CYBER GAURD";
             // 
+            // listBox1
+            // 
+            listBox1.BackColor = Color.Gainsboro;
+            listBox1.BorderStyle = BorderStyle.FixedSingle;
+            listBox1.ForeColor = SystemColors.MenuText;
+            listBox1.FormattingEnabled = true;
+            listBox1.ItemHeight = 15;
+            listBox1.Location = new Point(619, 98);
+            listBox1.Name = "listBox1";
+            listBox1.Size = new Size(146, 182);
+            listBox1.TabIndex = 5;
+            // 
+            // txtTaskTitle
+            // 
+            txtTaskTitle.BackColor = SystemColors.GradientInactiveCaption;
+            txtTaskTitle.Location = new Point(619, 288);
+            txtTaskTitle.Name = "txtTaskTitle";
+            txtTaskTitle.Size = new Size(146, 23);
+            txtTaskTitle.TabIndex = 6;
+            // 
+            // dateTimePicker1
+            // 
+            dateTimePicker1.CalendarForeColor = SystemColors.ActiveCaptionText;
+            dateTimePicker1.CalendarMonthBackground = SystemColors.Menu;
+            dateTimePicker1.CalendarTitleBackColor = SystemColors.ActiveCaptionText;
+            dateTimePicker1.CalendarTitleForeColor = SystemColors.AppWorkspace;
+            dateTimePicker1.CalendarTrailingForeColor = SystemColors.ControlLightLight;
+            dateTimePicker1.Format = DateTimePickerFormat.Short;
+            dateTimePicker1.Location = new Point(619, 69);
+            dateTimePicker1.Name = "dateTimePicker1";
+            dateTimePicker1.Size = new Size(97, 23);
+            dateTimePicker1.TabIndex = 7;
+            // 
+            // btnSaveTask
+            // 
+            btnSaveTask.Location = new Point(669, 316);
+            btnSaveTask.Name = "btnSaveTask";
+            btnSaveTask.Size = new Size(47, 20);
+            btnSaveTask.TabIndex = 8;
+            btnSaveTask.Text = "Add";
+            btnSaveTask.UseVisualStyleBackColor = true;
+            btnSaveTask.Click += btnSaveTask_Click;
+            // 
+            // btnComplete
+            // 
+            btnComplete.Location = new Point(619, 316);
+            btnComplete.Name = "btnComplete";
+            btnComplete.Size = new Size(47, 20);
+            btnComplete.TabIndex = 9;
+            btnComplete.Text = "Complete";
+            btnComplete.UseVisualStyleBackColor = true;
+            // 
+            // btnDelete
+            // 
+            btnDelete.Location = new Point(718, 316);
+            btnDelete.Name = "btnDelete";
+            btnDelete.Size = new Size(47, 20);
+            btnDelete.TabIndex = 10;
+            btnDelete.Text = "Delete";
+            btnDelete.UseVisualStyleBackColor = true;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.ActiveCaptionText;
-            ClientSize = new Size(800, 450);
+            ClientSize = new Size(791, 450);
+            Controls.Add(btnDelete);
+            Controls.Add(btnComplete);
+            Controls.Add(btnSaveTask);
+            Controls.Add(dateTimePicker1);
+            Controls.Add(txtTaskTitle);
+            Controls.Add(listBox1);
             Controls.Add(label1);
             Controls.Add(botPictureBox);
             Controls.Add(sendButton);
@@ -113,5 +186,11 @@
         private Button sendButton;
         private PictureBox botPictureBox;
         private Label label1;
+        private ListBox listBox1;
+        private TextBox txtTaskTitle;
+        private DateTimePicker dateTimePicker1;
+        private Button btnSaveTask;
+        private Button btnComplete;
+        private Button btnDelete;
     }
 }

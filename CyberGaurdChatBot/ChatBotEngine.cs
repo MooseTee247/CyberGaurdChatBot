@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace CyberGaurdChatBot
@@ -11,36 +10,81 @@ namespace CyberGaurdChatBot
         private readonly Dictionary<string, List<string>> _knowledgeBase;
         private readonly Random _rng = new Random();
 
+        // State management for Quiz
+        private QuizManager _quiz;
+        private bool _isQuizActive = false;
+
         public ChatBotEngine()
         {
             _knowledgeBase = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase)
             {
-
                 { "cybersecurity", new List<string> { "Cybersecurity protects systems from digital attacks." } },
-                { "phishing", new List<string> { "Phishing involves deceptive emails tricking you into clicking malicious links.", "Be wary of urgent emails asking for data; check the sender's address." } },
-                { "scams", new List<string> { "Scams involve convincing individuals to provide sensitive information or transfer money." } },
-                { "password", new List<string> { "Use complex combinations and MFA.", "Never reuse passwords across sites." } }
+                { "phishing", new List<string> { "Phishing involves deceptive emails tricking you into clicking malicious links." } },
+                { "scams", new List<string> { "Scams involve convincing individuals to provide sensitive information." } },
+                { "password", new List<string> { "Use complex combinations and MFA." } }
             };
         }
 
         public void GetResponse(string input, User user, DisplayHandler display)
         {
-            string cleanInput = input.ToLower();
-
-            if (cleanInput.Contains("worried") || cleanInput.Contains("frustrated"))
+            if (!user.HasBeenWelcomed)
             {
-                user.CurrentSentiment = "worried";
-                display("It is understandable to feel that way. Let me share some tips to help you stay safe.");
+                if (string.IsNullOrEmpty(user.Name))
+                {
+                    user.Name = input;
+                    user.HasBeenWelcomed = true;
+                    ActivityLogger.LogAction($"User started session: {user.Name}");
+                    display($"Nice to meet you, {user.Name}! I am your Cyber Guard assistant.");
+                }
+                else
+                {
+                    display("Welcome to Cyber Guard! May I have your name, please?");
+                }
                 return;
             }
 
-            if (cleanInput.Contains("more") || cleanInput.Contains("tell me"))
+            string cleanInput = input.ToLower();
+
+            if (cleanInput.Contains("start quiz"))
             {
-                if (!string.IsNullOrEmpty(user.LastTopic) && _knowledgeBase.ContainsKey(user.LastTopic))
+                _isQuizActive = true;
+                _quiz = new QuizManager();
+                ActivityLogger.LogAction("Quiz started.");
+                display("Quiz Started! " + _quiz.GetCurrentQuestion());
+                return;
+            }
+
+            if (_isQuizActive)
+            {
+                bool correct = _quiz.CheckAnswer(input);
+                string feedback = correct ? "Correct!" : "Wrong!";
+
+                if (_quiz.IsFinished())
                 {
-                    display(_knowledgeBase[user.LastTopic][_rng.Next(_knowledgeBase[user.LastTopic].Count)]);
-                    return;
+                    _isQuizActive = false;
+                    display($"{feedback} Quiz Finished! Your total score: {_quiz.Score}");
+                    ActivityLogger.LogAction($"Quiz finished. Score: {_quiz.Score}");
                 }
+                else
+                {
+                    display($"{feedback} Next question: {_quiz.GetCurrentQuestion()}");
+                }
+                return;
+            }
+
+            if (cleanInput.Contains("show activity log"))
+            {
+                var logs = ActivityLogger.GetLogs();
+                display("Recent actions:\n" + string.Join("\n", logs));
+                return;
+            }
+
+            if (cleanInput.Contains("show tasks") || cleanInput.Contains("my tasks"))
+            {
+                var tasks = new TaskManager().GetPendingTasks();
+                string msg = tasks.Count > 0 ? "Tasks: " + string.Join(", ", tasks) : "No pending tasks.";
+                display(msg);
+                return;
             }
 
             foreach (var key in _knowledgeBase.Keys)
@@ -53,7 +97,7 @@ namespace CyberGaurdChatBot
                 }
             }
 
-            display("I am specialized in Cybersecurity. Please ask about 'Cybersecurity', 'Malware', or 'Phishing'.");
+            display("I specialize in Cybersecurity. You can ask about 'Cybersecurity', 'Phishing', or try the 'start quiz' mode!");
         }
     }
 }

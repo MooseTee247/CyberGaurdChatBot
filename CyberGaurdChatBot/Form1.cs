@@ -1,4 +1,3 @@
-using Microsoft.VisualBasic.ApplicationServices;
 using System;
 using System.Drawing;
 using System.Media;
@@ -23,16 +22,18 @@ namespace CyberGaurdChatBot
 
         private void Form1_Load(object sender, EventArgs e)
         {
+            if (this.DesignMode) return;
+
+            // Initialize the database table structure
+            DatabaseHelper.InitializeDatabase();
+
+            RefreshTaskList();
+
             string welcome = "Hi! Wanna know more about Cybersecurity? Before We Start, Please Enter Your Name.";
             chatHistory.AppendText("Bot: " + welcome + "\n");
             synth.SpeakAsync(welcome);
 
-            try
-            {
-                SoundPlayer player = new SoundPlayer("greeting.wav");
-                player.Play();
-            }
-            catch { }
+            try { new SoundPlayer("greeting.wav").Play(); } catch { }
         }
 
         private void sendButton_Click(object sender, EventArgs e)
@@ -42,22 +43,55 @@ namespace CyberGaurdChatBot
 
             chatHistory.AppendText("User: " + input + "\n");
 
-            if (string.IsNullOrEmpty(currentUser.Name))
+            engine.GetResponse(input, currentUser, (response) =>
             {
-                currentUser.Name = input;
-                string greeting = $"Nice to meet you, {currentUser.Name}! I am Cyber Gaurd. How can I help you with Cybersecurity today?";
-                chatHistory.AppendText("Bot: " + greeting + "\n");
-                synth.SpeakAsync(greeting);
-            }
-            else
-            {
-                // Delegate implementation: This sends the response back to the UI
-                engine.GetResponse(input, currentUser, (response) => {
-                    chatHistory.AppendText("Bot: " + response + "\n");
-                    synth.SpeakAsync(response);
-                });
-            }
+                chatHistory.AppendText("Bot: " + response + "\n");
+                synth.SpeakAsync(response);
+            });
+
             userInput.Clear();
+        }
+
+        // Logic for saving tasks
+        private void btnSaveTask_Click(object sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtTaskTitle.Text))
+            {
+                MessageBox.Show("Please enter a task title.");
+                return;
+            }
+
+            try
+            {
+                TaskManager manager = new TaskManager();
+                manager.AddTask(txtTaskTitle.Text, "No description", dateTimePicker1.Value.ToShortDateString());
+
+                MessageBox.Show("Task added successfully!");
+                RefreshTaskList();
+                txtTaskTitle.Clear();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error saving task: " + ex.Message);
+            }
+        }
+
+        private void RefreshTaskList()
+        {
+            listBox1.Items.Clear();
+            try
+            {
+                TaskManager manager = new TaskManager();
+                var tasks = manager.GetPendingTasks();
+                foreach (var task in tasks)
+                {
+                    listBox1.Items.Add(task);
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Error loading tasks: " + ex.Message);
+            }
         }
     }
 }
